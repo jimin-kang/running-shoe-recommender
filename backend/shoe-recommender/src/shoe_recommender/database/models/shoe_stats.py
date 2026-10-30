@@ -19,6 +19,6 @@ class ShoeFeatureStats:
     
     These features will be used when computing recommendation scores.
     """
-    weight: FeatureStats
-    forefoot_stack: FeatureStats
-    heel_stack: FeatureStats
+    weight_g: FeatureStats
+    forefoot_stack_mm: FeatureStats
+    heel_stack_mm: FeatureStats

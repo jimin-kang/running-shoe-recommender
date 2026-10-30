@@ -40,6 +40,9 @@ def get_shoes(
             drop_mm=shoe.drop_mm,
             use_case=shoe.use_case,
             terrain=shoe.terrain,
+            plate=shoe.plate,
+            cushion=shoe.cushion,
+            responsiveness=shoe.responsiveness
         )
         for shoe in shoes
     ]
@@ -80,4 +83,7 @@ def get_shoe(
         drop_mm=shoe.drop_mm,
         use_case=shoe.use_case,
         terrain=shoe.terrain,
+        plate=shoe.plate,
+        cushion=shoe.cushion,
+        responsiveness=shoe.responsiveness
     )

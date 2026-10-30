@@ -13,7 +13,8 @@ settings.database_path.parent.mkdir(
 )
 engine = create_engine(
     f"sqlite:///{settings.database_path}",
-    connect_args={"check_same_thread": False}, # TODO: what is this?
+    connect_args={"check_same_thread": False}, # ensure database connection can be shared across threads
+    # echo=True # print SQL statements that are executed
 )
 
 # Create sessionmaker to handle transactions

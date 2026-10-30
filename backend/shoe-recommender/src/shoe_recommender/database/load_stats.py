@@ -27,9 +27,9 @@ def load_shoe_stats(session: Session) -> ShoeFeatureStats:
         feature=Shoe.heel_stack_mm
     )
     return ShoeFeatureStats(
-        weight=weight_stats,
-        forefoot_stack=forefoot_stack_stats,
-        heel_stack=heel_stack_stats
+        weight_g=weight_stats,
+        forefoot_stack_mm=forefoot_stack_stats,
+        heel_stack_mm=heel_stack_stats
     )
 
 

@@ -27,8 +27,11 @@ SHOES = [
         "heel_stack_mm": 42,
         "forefoot_stack_mm": 34,
         "drop_mm": 8,
-        "use_case": "daily",
+        "use_case": "DAILY",
         "terrain": "road",
+        "plate": "NONE",
+        "responsiveness": "HIGH",
+        "cushion": "HIGH"
     },
     {
         "brand": "ASICS",
@@ -37,8 +40,11 @@ SHOES = [
         "heel_stack_mm": 45,
         "forefoot_stack_mm": 37,
         "drop_mm": 8,
-        "use_case": "daily",
+        "use_case": "DAILY",
         "terrain": "road",
+        "plate": "NONE",
+        "responsiveness": "HIGH",
+        "cushion": "HIGH"
     },
     {
         "brand": "HOKA",
@@ -47,8 +53,11 @@ SHOES = [
         "heel_stack_mm": 42,
         "forefoot_stack_mm": 34,
         "drop_mm": 8,
-        "use_case": "daily",
+        "use_case": "DAILY",
         "terrain": "road",
+        "plate": "NONE",
+        "responsiveness": "MEDIUM",
+        "cushion": "HIGH"
     },
     {
         "brand": "HOKA",
@@ -57,8 +66,11 @@ SHOES = [
         "heel_stack_mm": 37,
         "forefoot_stack_mm": 32,
         "drop_mm": 5,
-        "use_case": "tempo",
+        "use_case": "TEMPO",
         "terrain": "road",
+        "plate": "NONE",
+        "responsiveness": "HIGH",
+        "cushion": "MEDIUM"
     },
     {
         "brand": "Saucony",
@@ -67,8 +79,11 @@ SHOES = [
         "heel_stack_mm": 36,
         "forefoot_stack_mm": 28,
         "drop_mm": 8,
-        "use_case": "tempo",
+        "use_case": "TEMPO",
         "terrain": "road",
+        "plate": "NYLON",
+        "responsiveness": "HIGH",
+        "cushion": "LOW"
     },
     {
         "brand": "Saucony",
@@ -77,8 +92,11 @@ SHOES = [
         "heel_stack_mm": 39.5,
         "forefoot_stack_mm": 31.5,
         "drop_mm": 8,
-        "use_case": "racing",
+        "use_case": "RACE",
         "terrain": "road",
+        "plate": "CARBON",
+        "responsiveness": "HIGH",
+        "cushion": "LOW"
     },
     {
         "brand": "adidas",
@@ -87,8 +105,11 @@ SHOES = [
         "heel_stack_mm": 36,
         "forefoot_stack_mm": 30,
         "drop_mm": 6,
-        "use_case": "tempo",
+        "use_case": "TEMPO",
         "terrain": "road",
+        "plate": "NONE",
+        "responsiveness": "HIGH",
+        "cushion": "MEDIUM"
     },
     {
         "brand": "Nike",
@@ -97,8 +118,11 @@ SHOES = [
         "heel_stack_mm": 37,
         "forefoot_stack_mm": 27,
         "drop_mm": 10,
-        "use_case": "daily",
+        "use_case": "DAILY",
         "terrain": "road",
+        "plate": "NONE",
+        "responsiveness": "MEDIUM",
+        "cushion": "MEDIUM"
     },
 ]
 
@@ -127,9 +151,11 @@ def seed_database() -> None:
                 weight_g=data["weight_g"],
                 heel_stack_mm=data["heel_stack_mm"],
                 forefoot_stack_mm=data["forefoot_stack_mm"],
-                drop_mm=data["drop_mm"],
                 use_case=data["use_case"],
                 terrain=data["terrain"],
+                plate=data["plate"],
+                cushion=data["cushion"],
+                responsiveness=data["responsiveness"]
             )
             for data in SHOES
         ]
