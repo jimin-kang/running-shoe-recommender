@@ -4,6 +4,8 @@ from typing import List, Optional
 from fastapi import Request
 from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
 
+from shoe_recommender.services.constants import MATCH_STRENGTH_THRESHOLD_HIGH, MATCH_STRENGTH_THRESHOLD_LOW
+from shoe_recommender.services.explainer import Explainer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,6 +14,7 @@ from shoe_recommender.schemas.preference import CategoricalTraitPreference, Nume
 from shoe_recommender.schemas.recommendation import (
     Recommendation,
     RecommendationResponse,
+    TraitEvaluation,
 )
 from shoe_recommender.schemas.shoe import ShoeResponse
 
@@ -39,6 +42,7 @@ class RecommendationService:
             shoe_stats (ShoeFeatureStats): shoe catalog statistics
         """
         self.shoe_stats = shoe_stats # shoe stats required to normalize features
+        self.explainer = Explainer()
 
     def recommend(
         self,
@@ -151,16 +155,9 @@ class RecommendationService:
         NOTE: this assumes one point difference for both numeric & categorical features are equivalent, not necessarily true
         Additionally, categorical features may be nominal & ordinal
         """
-        # The score of a shoe will be inversely proportional to the distance between the user's shoe preferences & the shoe.
-        # I.e. shoes closer to the user's preference vector will be scored higher (indicating a better match).
-        
-        # Compute weighted Manhattan distance between the shoe & quantitative attributes of user preferences.
-        # Features are on z-scores to normalize the scale (i.e. 30g weight delta should not necessarily overpower a 3mm stack delta).        
-        
-        weights: List[float] = [] # list of feature importances
-        numeric_distance = 0
-        categorical_distance = 0
-        recommendation_reasons: List[str] = []
+        shoe_evaluations: List[TraitEvaluation] = []
+        shoe_pros: List[str] = []
+        shoe_cons: List[str] = []
         
         print(f"SCORING SHOE {shoe.model}...")
         shoe_dict = {c.name: getattr(shoe, c.name) for c in shoe.__table__.columns}
@@ -172,50 +169,58 @@ class RecommendationService:
             print(f"Shoe trait: {trait_name} | Value: {shoe_trait_value}")
             
             # Only include shoe traits that the shoe has in the score
-            if shoe_trait_value:    
+            if shoe_trait_value:   
                 
                 # Numeric features: compute weighted distance against the standardized shoe & preference values
                 if isinstance(preference, NumericTraitPreference):
                     shoe_trait_stats: FeatureStats = getattr(self.shoe_stats, trait_name) 
                     z_score_pref = (preference.value - shoe_trait_stats.mean) / shoe_trait_stats.std 
-                    z_score_trait = (shoe_trait_value - shoe_trait_stats.mean) / shoe_trait_stats.std
-                    z_dist = abs(z_score_pref - z_score_trait)
+                    z_score_shoe = (shoe_trait_value - shoe_trait_stats.mean) / shoe_trait_stats.std
+                    z_dist = abs(z_score_pref - z_score_shoe)
                     
-                    # add shoe trait to list of recommendation reasons if it's w/in certain standard deviation of user's preference
-                    if z_dist < 0.75 and preference.importance > 0:
-                        recommendation_reasons.append(f"{trait_name}: {shoe_trait_value}")
-                    
-                    weighted_dist = z_dist * preference.importance
-                    numeric_distance += weighted_dist
-                    weights.append(preference.importance)
-                    print(f"\tNumeric score += {preference.importance} * {abs(z_score_pref - z_score_trait)}")
-                    
+                    trait_evaluation = TraitEvaluation(
+                        trait=trait_name,
+                        preferred_value=preference.value,
+                        actual_value=shoe_trait_value,
+                        penalty=z_dist,
+                        importance=preference.importance,
+                        matched=None
+                    )
+                    shoe_evaluations.append(trait_evaluation)
+                    shoe_match_strength = self._compute_match_strength(trait_evaluation)
+                    if shoe_match_strength > MATCH_STRENGTH_THRESHOLD_HIGH:
+                        shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
+                    elif shoe_match_strength < MATCH_STRENGTH_THRESHOLD_LOW:
+                        shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))            
                 
                 # Categorical traits: add to distance score if the preference value does not match the shoe value
                 elif isinstance(preference, CategoricalTraitPreference):
-                    preference_mismatch = (1 if preference.value != shoe_trait_value else 0)
-                    weighted_dist = preference.importance * preference_mismatch
+                    trait_evaluation = TraitEvaluation(
+                        trait=trait_name,
+                        preferred_value=preference.value,
+                        actual_value=shoe_trait_value,
+                        penalty=(1 if preference.value != shoe_trait_value else 0),
+                        importance=preference.importance,
+                        matched=(False if preference.value != shoe_trait_value else True)
+                    )
+                    shoe_evaluations.append(trait_evaluation)
                     
-                    # add shoe trait to list of recommendation reasons if it's w/in certain standard deviation of user's preference
-                    if preference_mismatch == 0 and preference.importance > 0:
-                        recommendation_reasons.append(f"{trait_name}: {shoe_trait_value}")
+                    shoe_match_strength = self._compute_match_strength(trait_evaluation)
+                    if shoe_match_strength > MATCH_STRENGTH_THRESHOLD_HIGH:
+                        shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
+                    elif shoe_match_strength < MATCH_STRENGTH_THRESHOLD_LOW:
+                        shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
                     
-                    categorical_distance += weighted_dist
-                    weights.append(preference.importance)
-                    print(f"\tCategorical score += {preference.importance} * {(1 if preference.value != shoe_trait_value else 0)}")
-        
-        print(f"NUMERIC DISTANCE: {numeric_distance}")
-        print(f"CATEGORICAL DISTANCE: {categorical_distance}")
-        print(f"WEIGHTS: {weights}")
-        
-        if sum(weights) == 0:
+                    
+        # if only zero weights were specified, return similarity score of 0
+        if sum(e.importance for e in shoe_evaluations) == 0:
             similarity_score = 0
         else:
-            normalized_distance_score = (numeric_distance + categorical_distance) / sum(weights)
-            similarity_score = 1 - normalized_distance_score
-            print(f"DISTANCE SCORE: {normalized_distance_score}")
+            distance_score = sum(e.importance * e.penalty for e in shoe_evaluations) / sum(e.importance for e in shoe_evaluations)
+            similarity_score = 1 - distance_score
+            print(f"DISTANCE SCORE: {distance_score}")
             print(f"SIMILARITY SCORE: {similarity_score}")
-
+            
         return Recommendation(
             shoe=ShoeResponse(
                 id=shoe.id,
@@ -232,9 +237,14 @@ class RecommendationService:
                 responsiveness=shoe.responsiveness
             ),
             score=similarity_score,
-            reasons=recommendation_reasons, 
+            pros=shoe_pros,
+            cons=shoe_cons,
+            breakdown=shoe_evaluations 
         )
         
+    def _compute_match_strength(self, trait_evaluation: TraitEvaluation) -> float:
+        return trait_evaluation.importance * (1 - trait_evaluation.penalty)
+    
         
 def get_recommender(request: Request) -> RecommendationService:
     """
