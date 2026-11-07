@@ -51,6 +51,8 @@ class RecommendationService:
         limit: Optional[int] = None,
     ) -> RecommendationResponse:
         
+        print(f"PREFERENCE REQUEST:\n{json.dumps(preferences.model_dump(mode='json'), indent=2)}")
+        
         # filter shoes by hard constraints
         shoes = self._get_candidate_shoes(preferences=preferences, db=db)
 
@@ -104,16 +106,23 @@ class RecommendationService:
             
             # filter on numeric attribute
             if isinstance(preference, NumericTraitPreference) and preference.constraint:
-                if preference.equal_to:
-                    conditions.append(column == preference.equal_to)
-                else:
+                print(f"'{trait_name}' Preference:\n{preference.model_dump(mode='json')}")
+                # If range of values is specified, filter on the range.
+                # Otherwise, filter on the exact value
+                if preference.less_than or preference.greater_than:
                     if preference.less_than:
+                        print(f"\tAdding {column} < {preference.less_than} to query")
                         conditions.append(column < preference.less_than)
                     if preference.greater_than:
+                        print(f"\tAdding {column} > {preference.less_than} to query")
                         conditions.append(column > preference.greater_than)    
+                elif preference.equal_to:
+                    print(f"\tAdding {column} == {preference.less_than} to query")
+                    conditions.append(column == preference.equal_to)
 
         if conditions:
-            statement = statement.where(*conditions)      
+            statement = statement.where(*conditions)
+        print(f"[_gencandidate_shoes]: {statement}")      
                 
         return list(db.scalars(statement).all())
 
@@ -188,9 +197,9 @@ class RecommendationService:
                     )
                     shoe_evaluations.append(trait_evaluation)
                     shoe_match_strength = self._compute_match_strength(trait_evaluation)
-                    if shoe_match_strength > MATCH_STRENGTH_THRESHOLD_HIGH:
+                    if shoe_match_strength >= MATCH_STRENGTH_THRESHOLD_HIGH:
                         shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
-                    elif shoe_match_strength < MATCH_STRENGTH_THRESHOLD_LOW:
+                    elif shoe_match_strength <= MATCH_STRENGTH_THRESHOLD_LOW:
                         shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))            
                 
                 # Categorical traits: add to distance score if the preference value does not match the shoe value
@@ -206,9 +215,9 @@ class RecommendationService:
                     shoe_evaluations.append(trait_evaluation)
                     
                     shoe_match_strength = self._compute_match_strength(trait_evaluation)
-                    if shoe_match_strength > MATCH_STRENGTH_THRESHOLD_HIGH:
+                    if shoe_match_strength >= MATCH_STRENGTH_THRESHOLD_HIGH:
                         shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
-                    elif shoe_match_strength < MATCH_STRENGTH_THRESHOLD_LOW:
+                    elif shoe_match_strength <= MATCH_STRENGTH_THRESHOLD_LOW:
                         shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
                     
                     

@@ -1,4 +1,5 @@
-import type {RecommendationCardProps} from "@/types";
+import { useState } from "react";
+import type { RecommendationCardProps } from "@/types";
 
 /**
  * Helper to display the value with the specified unit.
@@ -21,35 +22,40 @@ function formatSpec(
 export default function RecommendationCard({
   recommendation,
 }: RecommendationCardProps) {
-  const { shoe, score, reasons } = recommendation;
+  const { shoe, score, pros, cons } = recommendation;
+
+  // state variable to toggle expanding shoe reasons/tradeoffs
+  const [isReasonsShown, setIsReasonsShown] = useState(true);
 
   const scorePercent = Math.round(score * 100);
 
   return (
-    <article className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-900 sm:p-6">
+    <article className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:border-gray-300 hover:shadow-md sm:p-6">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium uppercase tracking-wider text-gray-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">
             {shoe.brand}
           </p>
 
-          <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
+          <h2 className="mt-1 text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+            {/* mt-1 text-xl font-bold tracking-tight text-gray-900 sm:text-2xl */}
             {shoe.model}
           </h2>
 
           <p className="mt-2 text-sm capitalize text-gray-500">
-            {shoe.use_case} running · {shoe.terrain}
+            {shoe.use_case} running <span className="mx-1 text-gray-300">·</span>
+            {shoe.terrain}
           </p>
         </div>
 
-        {/* Highlighted recommendation score */}
-        <div className="shrink-0 rounded-xl bg-emerald-50 px-4 py-3 text-center dark:bg-emerald-950">
-          <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+        {/* Match score */}
+        <div className="shrink-0 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-center">
+          <p className="text-2xl font-bold tracking-tight text-emerald-700">
             {scorePercent}%
           </p>
-          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
-            Match score
+          <p className="mt-0.5 text-xs font-medium text-emerald-700">
+            Match
           </p>
         </div>
       </div>
@@ -57,14 +63,8 @@ export default function RecommendationCard({
       {/* Physical specifications */}
       <div className="my-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          {
-            label: "Weight",
-            value: formatSpec(shoe.weight_g, "g"),
-          },
-          {
-            label: "Heel stack",
-            value: formatSpec(shoe.heel_stack_mm, "mm"),
-          },
+          { label: "Weight", value: formatSpec(shoe.weight_g, "g") },
+          { label: "Heel stack", value: formatSpec(shoe.heel_stack_mm, "mm") },
           {
             label: "Forefoot stack",
             value: formatSpec(shoe.forefoot_stack_mm, "mm"),
@@ -76,47 +76,90 @@ export default function RecommendationCard({
         ].map((spec) => (
           <div
             key={spec.label}
-            className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800"
+            className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-3"
           >
-            <p className="text-xs text-gray-500">
+            <p className="text-xs font-medium text-gray-500">
               {spec.label}
             </p>
-            <p className="mt-1 font-semibold text-gray-900 dark:text-white">
+            <p className="mt-1.5 font-semibold text-gray-900">
               {spec.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Recommendation reasons */}
-      <div className="border-t border-gray-100 pt-4 dark:border-gray-700">
-        <h3 className="font-semibold text-gray-900 dark:text-white">
-          Why you&apos;ll like it
-        </h3>
 
-        {reasons.length > 0 ? (
-          <ul className="mt-3 space-y-2">
-            {reasons.map((reason, index) => (
-              <li
-                key={`${index}-${reason}`}
-                className="flex items-start gap-2 text-sm leading-6 text-gray-600 dark:text-gray-300"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300"
-                >
-                  ✓
-                </span>
-                <span>{reason}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-sm text-gray-500">
-            No recommendation reasons available.
-          </p>
-        )}
-      </div>
+      {/* Shoe Pros & Cons: Collapsible upon click */}
+      {/* Pros */}
+
+      {/* button to toggle reasons/tradeoffs */}
+      <button onClick={() => setIsReasonsShown(!isReasonsShown)}>
+        {isReasonsShown ? 'Hide Details' : 'Show Details'}
+      </button>
+
+      {/* render shoe pros/cons if requested */}
+      {isReasonsShown && (
+        <div className="shoe-details">
+          <div className="border-t border-gray-100 pt-4">
+            <h3 className="text-sm font-semibold text-gray-900">
+              Why you'll like it
+            </h3>
+
+            {pros.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {pros.map((reason, index) => (
+                  <li
+                    key={`${index}-${reason}`}
+                    className="flex items-start gap-2.5 text-sm leading-6 text-gray-600"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700"
+                    >
+                      ✓
+                    </span>
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-gray-500">
+                No recommendation reasons available.
+              </p>
+            )}
+          </div>
+
+          <div className="mt-4 border-t border-gray-100 pt-4">
+            <h3 className="text-sm font-semibold text-gray-900">
+              Potential tradeoffs
+            </h3>
+
+            {cons.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {cons.map((reason, index) => (
+                  <li
+                    key={`${index}-${reason}`}
+                    className="flex items-start gap-2.5 text-sm leading-6 text-gray-600"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-700"
+                    >
+                      !
+                    </span>
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-gray-500">
+                No tradeoffs available.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
     </article>
   );
 }

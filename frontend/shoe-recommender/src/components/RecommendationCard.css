@@ -1,0 +1,13 @@
+.expandable-content {
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+}
+
+.expandable-content.collapsed {
+  max-height: 0;
+}
+
+.expandable-content.expanded {
+  /* Set a height limit safely above your expected content size */
+  max-height: 500px; 
+}

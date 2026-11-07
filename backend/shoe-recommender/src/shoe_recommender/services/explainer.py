@@ -36,13 +36,13 @@ class Explainer(BaseModel):
         if not (isinstance(evaluation.actual_value, float) and isinstance(evaluation.preferred_value, float)):
             raise RuntimeError(f"Attempt to explain weight for non-numeric trait: {evaluation.trait}")
         
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Weighs {evaluation.actual_value} g, "
                 f"close to your preferred weight of "
                 f"{evaluation.preferred_value} g."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Weighs {evaluation.actual_value} g, "
                 f"is far from your preferred weight of "
@@ -59,13 +59,13 @@ class Explainer(BaseModel):
         if not (isinstance(evaluation.actual_value, float) and isinstance(evaluation.preferred_value, float)):
             raise RuntimeError(f"Attempt to explain heel stack for non-numeric trait: {evaluation.trait}")
                 
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Has a {evaluation.actual_value} mm heel stack, "
                 f"close to your preferred heel stack of "
                 f"{evaluation.preferred_value} mm."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Has a {evaluation.actual_value} mm heel stack, "
                 f"which is far from your preferred heel stack of "
@@ -82,13 +82,13 @@ class Explainer(BaseModel):
         if not (isinstance(evaluation.actual_value, float) and isinstance(evaluation.preferred_value, float)):
             raise RuntimeError(f"Attempt to explain forefoot stack for non-numeric trait: {evaluation.trait}")
                 
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Has a {evaluation.actual_value} mm forefoot stack, "
                 f"close to your preferred forefoot stack of "
                 f"{evaluation.preferred_value} mm."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Has a {evaluation.actual_value} mm forefoot stack, "
                 f"which is far from your preferred forefoot stack of "
@@ -108,13 +108,13 @@ class Explainer(BaseModel):
                 f"{evaluation.trait} has type {type(evaluation.actual_value).__name__}"
             )
                 
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Features a {evaluation.actual_value.value} plate, "
                 f"matching your preference for "
                 f"{evaluation.preferred_value.value} plates."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Features a {evaluation.actual_value.value} plate, "
                 f"which differs from your preference for "
@@ -133,13 +133,13 @@ class Explainer(BaseModel):
                 f"{evaluation.trait} has type {type(evaluation.actual_value).__name__}"
             )
         
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Features {evaluation.actual_value.value} cushioning, "
                 f"matching your preference for a "
                 f"{evaluation.preferred_value.value} amount of cushion."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Features {evaluation.actual_value.value} cushioning, "
                 f"which differs from your preference for a "
@@ -158,13 +158,13 @@ class Explainer(BaseModel):
                 f"{evaluation.trait} has type {type(evaluation.actual_value).__name__}"
             )
         
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Features {evaluation.actual_value.value} responsiveness, "
                 f"matching your preference for a "
                 f"{evaluation.preferred_value.value} amount of responsiveness."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Features {evaluation.actual_value.value} responsiveness, "
                 f"which differs from your preference for a "
@@ -183,13 +183,13 @@ class Explainer(BaseModel):
                 f"{evaluation.trait} has type {type(evaluation.actual_value).__name__}"
             )
             
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Ideal for {evaluation.actual_value.value} training, "
                 f"matching your preference for "
                 f"{evaluation.preferred_value.value} use."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Ideal for {evaluation.actual_value.value} training, "
                 f"different from your preference for "
@@ -208,13 +208,13 @@ class Explainer(BaseModel):
                 f"{evaluation.trait} has type {type(evaluation.actual_value).__name__}"
             )
         
-        if match_score > MATCH_STRENGTH_THRESHOLD_HIGH:
+        if match_score >= MATCH_STRENGTH_THRESHOLD_HIGH:
             return (
                 f"Ideal for running on {evaluation.actual_value}, "
                 f"matching your preference for "
                 f"running on {evaluation.preferred_value}."
             )
-        elif match_score < MATCH_STRENGTH_THRESHOLD_LOW:
+        elif match_score <= MATCH_STRENGTH_THRESHOLD_LOW:
             return (
                 f"Ideal for running on {evaluation.actual_value}, "
                 f"different from your preference for "
