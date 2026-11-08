@@ -8,10 +8,23 @@ import type { RecommendationCardProps } from "@/types";
  * @returns 
  */
 function formatSpec(
-  value: number | null,
+  value: number | undefined,
   unit: string,
 ): string {
-  return value == null ? "N/A" : `${value} ${unit}`;
+  return value == undefined ? "N/A" : `${value} ${unit}`;
+}
+
+/**
+ * Helper to display the ride specification. 
+ * Capitalizes the first letter of the value.
+ * @param value 
+ * @param unit 
+ * @returns 
+ */
+function formatRideSpec(
+  value: string | undefined
+): string {
+  return value == undefined ? "N/A" : value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 /**
@@ -88,16 +101,38 @@ export default function RecommendationCard({
         ))}
       </div>
 
+      {/* Ride specifications */}
+      <div className="my-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {[
+          { label: "Cushioning", value: formatRideSpec(shoe.cushion) },
+          { label: "Plate", value: formatRideSpec(shoe.plate) },
+          {
+            label: "Responsiveness",
+            value: formatRideSpec(shoe.responsiveness),
+          }
+        ].map((spec) => (
+          <div
+            key={spec.label}
+            className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-3"
+          >
+            <p className="text-xs font-medium text-gray-500">
+              {spec.label}
+            </p>
+            <p className="mt-1.5 font-semibold text-gray-900">
+              {spec.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
 
       {/* Shoe Pros & Cons: Collapsible upon click */}
-      {/* Pros */}
-
+      
       {/* button to toggle reasons/tradeoffs */}
       <button onClick={() => setIsReasonsShown(!isReasonsShown)}>
         {isReasonsShown ? 'Hide Details' : 'Show Details'}
       </button>
 
-      {/* render shoe pros/cons if requested */}
       {isReasonsShown && (
         <div className="shoe-details">
           <div className="border-t border-gray-100 pt-4">

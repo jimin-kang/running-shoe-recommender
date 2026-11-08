@@ -4,7 +4,7 @@ from typing import List, Optional
 from fastapi import Request
 from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
 
-from shoe_recommender.services.constants import MATCH_STRENGTH_THRESHOLD_HIGH, MATCH_STRENGTH_THRESHOLD_LOW
+from shoe_recommender.services.constants import TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH, TRAIT_MATCH_STRENGTH_THRESHOLD_LOW
 from shoe_recommender.services.explainer import Explainer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -122,7 +122,7 @@ class RecommendationService:
 
         if conditions:
             statement = statement.where(*conditions)
-        print(f"[_gencandidate_shoes]: {statement}")      
+        print(f"[_get_candidate_shoes]: {statement}")      
                 
         return list(db.scalars(statement).all())
 
@@ -146,7 +146,7 @@ class RecommendationService:
         """
         
         """
-        Shoe score: similarity score equal to (1 - distance) 
+        Shoe score (similarity) = 1 / (1 + distance) 
         
         Distance = sum(w_i * P_i) / sum(w_i)
         * P_i = penalty for feature i
@@ -154,7 +154,7 @@ class RecommendationService:
         Note: similarity score normalizes by weight, so score will only be impacted by relative weight values instead of absolute values
         
         P_i computed by:
-        - numeric features: z_i - p_i
+        - numeric features: |z_i - p_i|
             * z_i = standardized shoe value for feature i
             * p_i = standardized preference value for feature i 
         - categorical feature: 1 if (z_i != p_i) else 0
@@ -196,11 +196,14 @@ class RecommendationService:
                         matched=None
                     )
                     shoe_evaluations.append(trait_evaluation)
-                    shoe_match_strength = self._compute_match_strength(trait_evaluation)
-                    if shoe_match_strength >= MATCH_STRENGTH_THRESHOLD_HIGH:
-                        shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
-                    elif shoe_match_strength <= MATCH_STRENGTH_THRESHOLD_LOW:
-                        shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))            
+                    shoe_trait_match_strength = self._compute_trait_match_strength(trait_evaluation)
+                    print(f"Trait: {trait_evaluation.trait} | Value: {trait_evaluation.actual_value} | Preference: {trait_evaluation.preferred_value} | Match Score: {shoe_trait_match_strength}")
+                    if shoe_trait_match_strength >= TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH:
+                        print(f"\tAdding {trait_evaluation.trait} to pros")
+                        shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_trait_match_strength))
+                    elif shoe_trait_match_strength <= TRAIT_MATCH_STRENGTH_THRESHOLD_LOW:
+                        print(f"\tAdding {trait_evaluation.trait} to cons")
+                        shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_trait_match_strength))            
                 
                 # Categorical traits: add to distance score if the preference value does not match the shoe value
                 elif isinstance(preference, CategoricalTraitPreference):
@@ -214,11 +217,14 @@ class RecommendationService:
                     )
                     shoe_evaluations.append(trait_evaluation)
                     
-                    shoe_match_strength = self._compute_match_strength(trait_evaluation)
-                    if shoe_match_strength >= MATCH_STRENGTH_THRESHOLD_HIGH:
-                        shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
-                    elif shoe_match_strength <= MATCH_STRENGTH_THRESHOLD_LOW:
-                        shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_match_strength))
+                    shoe_trait_match_strength = self._compute_trait_match_strength(trait_evaluation)
+                    print(f"Trait: {trait_evaluation.trait} | Value: {trait_evaluation.actual_value} | Preference: {trait_evaluation.preferred_value} | Match Score: {shoe_trait_match_strength}")
+                    if shoe_trait_match_strength >= TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH:
+                        print(f"\tAdding {trait_evaluation.trait} to pros")
+                        shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_trait_match_strength))
+                    elif shoe_trait_match_strength <= TRAIT_MATCH_STRENGTH_THRESHOLD_LOW:
+                        print(f"\tAdding {trait_evaluation.trait} to cons")
+                        shoe_cons.append(self.explainer.generate_reason(trait_evaluation, shoe_trait_match_strength))
                     
                     
         # if only zero weights were specified, return similarity score of 0
@@ -226,7 +232,7 @@ class RecommendationService:
             similarity_score = 0
         else:
             distance_score = sum(e.importance * e.penalty for e in shoe_evaluations) / sum(e.importance for e in shoe_evaluations)
-            similarity_score = 1 - distance_score
+            similarity_score = 1 / (1 + distance_score)
             print(f"DISTANCE SCORE: {distance_score}")
             print(f"SIMILARITY SCORE: {similarity_score}")
             
@@ -251,8 +257,17 @@ class RecommendationService:
             breakdown=shoe_evaluations 
         )
         
-    def _compute_match_strength(self, trait_evaluation: TraitEvaluation) -> float:
-        return trait_evaluation.importance * (1 - trait_evaluation.penalty)
+    def _compute_trait_match_strength(self, trait_evaluation: TraitEvaluation) -> float:
+        """
+        Compute how strong of a match the shoe trait is with the user's preference for that trait.
+        
+        A shoe trait is a good match to the user's preference if:
+        - it's close to the user's preferred value
+        - the user views the trait as important
+        
+        Bounded between 0 & 1, where 1 indicates a stronger match.
+        """
+        return 1 / (1 + trait_evaluation.importance * trait_evaluation.penalty) # trait_evaluation.importance * (1 - trait_evaluation.penalty)
     
         
 def get_recommender(request: Request) -> RecommendationService:

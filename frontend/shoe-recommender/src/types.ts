@@ -10,30 +10,36 @@ export type Shoe = {
 
     terrain?: string
 
-    use_case?: typeof UseCase
-    plate?: typeof Plate
-    cushion?: typeof CushionLevel
-    responsiveness?: typeof Responsiveness
+    use_case?: UseCaseType
+    plate?: PlateType
+    cushion?: CushionLevelType
+    responsiveness?: ResponsivenessType
 }
 
+
+
+export type PlateType = typeof Plate[keyof typeof Plate];
 export const Plate = {
     NONE: "none",
     NYLON: "nylon",
     CARBON: "carbon",
 } as const;
 
+export type CushionLevelType = typeof CushionLevel[keyof typeof CushionLevel];
 export const CushionLevel = {
     LOW: "low",
     MEDIUM: "medium",
     HIGH: "high",
 } as const;
 
+export type ResponsivenessType = typeof Responsiveness[keyof typeof Responsiveness];
 export const Responsiveness = {
     LOW: "low",
     MEDIUM: "medium",
     HIGH: "high",
 } as const;
 
+export type UseCaseType = typeof UseCase[keyof typeof UseCase];
 export const UseCase = {
     DAILY: "daily",
     TEMPO: "tempo",

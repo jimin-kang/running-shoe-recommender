@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import type { FormEvent } from "react";
 import { RECOMMENDATION_API } from "@/constants";
 import { CushionLevel, Plate, Responsiveness, UseCase } from "@/types";
-import type { ShoeRecommendation } from "@/types";
+import type { CushionLevelType, PlateType, ResponsivenessType, ShoeRecommendation, UseCaseType } from "@/types";
 
 type PreferenceFormProps = {
     onDataLoaded: (recommendations: ShoeRecommendation[]) => void;
@@ -265,11 +265,6 @@ export default function PreferenceForm({
     );
 }
 
-type PlateType = (typeof Plate)[keyof typeof Plate];
-type CushionLevelType = (typeof CushionLevel)[keyof typeof CushionLevel];
-type ResponsivenessType =
-    (typeof Responsiveness)[keyof typeof Responsiveness];
-type UseCaseType = (typeof UseCase)[keyof typeof UseCase];
 
 function TraitCard({
     title,
