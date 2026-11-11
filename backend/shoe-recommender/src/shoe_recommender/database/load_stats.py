@@ -7,22 +7,22 @@ from shoe_recommender.database.connection import get_db
 from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
 
 
-def load_shoe_stats(session: Session) -> ShoeFeatureStats:
+def load_shoe_catalog_stats(session: Session) -> ShoeFeatureStats:
     """
     Load shoe feature stats required to normalize each feature when computing recommendation scores.
 
     Returns:
         ShoeFeatureStats: _description_
     """
-    weight_stats = load_feature_stats(
+    weight_stats = load_shoe_feature_stats(
         session=session,
         feature=Shoe.weight_g
     )
-    forefoot_stack_stats = load_feature_stats(
+    forefoot_stack_stats = load_shoe_feature_stats(
         session=session,
         feature=Shoe.forefoot_stack_mm
     )
-    heel_stack_stats = load_feature_stats(
+    heel_stack_stats = load_shoe_feature_stats(
         session=session,
         feature=Shoe.heel_stack_mm
     )
@@ -33,7 +33,7 @@ def load_shoe_stats(session: Session) -> ShoeFeatureStats:
     )
 
 
-def load_feature_stats(session: Session, feature: InstrumentedAttribute[float]) -> FeatureStats:
+def load_shoe_feature_stats(session: Session, feature: InstrumentedAttribute[float]) -> FeatureStats:
     """
     Load the feature stats required to normalize the feature (i.e. min, max, mean, stddev).
     Will be used when computing similarity scores between user preference & shoes.

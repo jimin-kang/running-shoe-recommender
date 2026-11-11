@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from shoe_recommender.database.connection import SessionLocal, create_database
 from shoe_recommender.api.shoes import router as shoes_router
 from shoe_recommender.api.recommendations import router as recommendations_router
-from shoe_recommender.database.load_stats import load_shoe_stats
+from shoe_recommender.database.load_stats import load_shoe_catalog_stats
 from shoe_recommender.database.seed import seed_database
 from shoe_recommender.services.recommender import RecommendationService
 
@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
     create_database()
     seed_database()
     with SessionLocal() as session:
-        shoe_stats = load_shoe_stats(session=session)
+        shoe_stats = load_shoe_catalog_stats(session=session)
     app.state.recommender = RecommendationService(shoe_stats=shoe_stats)
     
     yield

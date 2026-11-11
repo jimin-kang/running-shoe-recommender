@@ -114,10 +114,10 @@ class RecommendationService:
                         print(f"\tAdding {column} < {preference.less_than} to query")
                         conditions.append(column < preference.less_than)
                     if preference.greater_than:
-                        print(f"\tAdding {column} > {preference.less_than} to query")
+                        print(f"\tAdding {column} > {preference.greater_than} to query")
                         conditions.append(column > preference.greater_than)    
                 elif preference.equal_to:
-                    print(f"\tAdding {column} == {preference.less_than} to query")
+                    print(f"\tAdding {column} == {preference.equal_to} to query")
                     conditions.append(column == preference.equal_to)
 
         if conditions:
@@ -178,6 +178,7 @@ class RecommendationService:
             print(f"Shoe trait: {trait_name} | Value: {shoe_trait_value}")
             
             # Only include shoe traits that the shoe has in the score
+            # E.g. if a shoe doesn't have a heel stack recorded, don't score it
             if shoe_trait_value:   
                 
                 # Numeric features: compute weighted distance against the standardized shoe & preference values
@@ -219,7 +220,7 @@ class RecommendationService:
                     
                     shoe_trait_match_strength = self._compute_trait_match_strength(trait_evaluation)
                     print(f"Trait: {trait_evaluation.trait} | Value: {trait_evaluation.actual_value} | Preference: {trait_evaluation.preferred_value} | Match Score: {shoe_trait_match_strength}")
-                    if shoe_trait_match_strength >= TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH:
+                    if trait_evaluation.matched: # only add categorical trait to list of pros if it matches the preference
                         print(f"\tAdding {trait_evaluation.trait} to pros")
                         shoe_pros.append(self.explainer.generate_reason(trait_evaluation, shoe_trait_match_strength))
                     elif shoe_trait_match_strength <= TRAIT_MATCH_STRENGTH_THRESHOLD_LOW:
