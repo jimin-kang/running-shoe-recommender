@@ -2,11 +2,11 @@ import './Home.css'
 import { useState } from "react";
 import PreferenceForm from "@/components/PreferenceForm";
 import ResultsPanel from "@/components/ResultsPanel";
-import type { ShoeRecommendation } from "@/types";
+import type { Recommendation } from '@/client/types.gen';
 
 export default function Home() {
   const [recommendations, setRecommendations] =
-    useState<ShoeRecommendation[] | null>(null);
+    useState<Recommendation[] | null>(null);
 
   return (
     <main className="min-h-screen bg-gray-50 text-gray-900">

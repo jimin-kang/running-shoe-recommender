@@ -1,8 +1,8 @@
+import type { Recommendation } from "@/client/types.gen";
 import RecommendationsList from "@/components/RecommendationsList";
-import type { ShoeRecommendation } from "@/types";
 
 type ResultsPanelProps = {
-  data: ShoeRecommendation[] | null;
+  data: Recommendation[] | null;
 };
 
 export default function ResultsPanel({ data }: ResultsPanelProps) {

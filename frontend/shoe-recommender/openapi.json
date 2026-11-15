@@ -1,0 +1,670 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Running Shoe Recommender",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/shoes": {
+      "get": {
+        "tags": [
+          "shoes"
+        ],
+        "summary": "Get Shoes",
+        "description": "Get all shoes.\n\nArgs:\n    db (Session, optional): database session scoped to the request. Defaults to Depends(get_db).\n\nReturns:\n    List[ShoeResponse]: list of all shoes",
+        "operationId": "get_shoes_api_shoes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShoeResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Get Shoes Api Shoes Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shoes/{shoe_id}": {
+      "get": {
+        "tags": [
+          "shoes"
+        ],
+        "summary": "Get Shoe",
+        "description": "Get a particular shoe.\n\nArgs:\n    shoe_id (int): _description_\n    db (Session, optional): _description_. Defaults to Depends(get_db).\n\nRaises:\n    HTTPException: _description_\n\nReturns:\n    ShoeResponse: shoe object",
+        "operationId": "get_shoe_api_shoes__shoe_id__get",
+        "parameters": [
+          {
+            "name": "shoe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Shoe Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recommendations": {
+      "post": {
+        "tags": [
+          "recommendations"
+        ],
+        "summary": "Get Recommendations",
+        "description": "Generate shoe recommendations based on the user's preferences.\n\nArgs:\n    preferences (PreferenceRequest): user's shoe preferences\n    recommender (RecommendationService): recommendation service to generate shoe recs \n    db (Session, optional): database session scoped to the incoming request. Defaults to Depends(get_db).\n    limit (Optional[int], optional): limit on the number of recommendations to return. Defaults to None.\n\nReturns:\n    RecommendationResponse: list of shoe recommendations",
+        "operationId": "get_recommendations_api_recommendations_post",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CategoricalTraitPreference_CushionLevel_": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/CushionLevel",
+            "description": "The user's desired value for the shoe trait."
+          },
+          "importance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Importance",
+            "description": "The importance of this trait (i.e. how heavily this trait should influence recommendations)."
+          },
+          "constraint": {
+            "type": "boolean",
+            "title": "Constraint",
+            "description": "Whether this preference is a hard constraint.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "importance"
+        ],
+        "title": "CategoricalTraitPreference[CushionLevel]"
+      },
+      "CategoricalTraitPreference_Plate_": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Plate",
+            "description": "The user's desired value for the shoe trait."
+          },
+          "importance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Importance",
+            "description": "The importance of this trait (i.e. how heavily this trait should influence recommendations)."
+          },
+          "constraint": {
+            "type": "boolean",
+            "title": "Constraint",
+            "description": "Whether this preference is a hard constraint.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "importance"
+        ],
+        "title": "CategoricalTraitPreference[Plate]"
+      },
+      "CategoricalTraitPreference_Responsiveness_": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Responsiveness",
+            "description": "The user's desired value for the shoe trait."
+          },
+          "importance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Importance",
+            "description": "The importance of this trait (i.e. how heavily this trait should influence recommendations)."
+          },
+          "constraint": {
+            "type": "boolean",
+            "title": "Constraint",
+            "description": "Whether this preference is a hard constraint.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "importance"
+        ],
+        "title": "CategoricalTraitPreference[Responsiveness]"
+      },
+      "CategoricalTraitPreference_UseCase_": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/UseCase",
+            "description": "The user's desired value for the shoe trait."
+          },
+          "importance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Importance",
+            "description": "The importance of this trait (i.e. how heavily this trait should influence recommendations)."
+          },
+          "constraint": {
+            "type": "boolean",
+            "title": "Constraint",
+            "description": "Whether this preference is a hard constraint.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "importance"
+        ],
+        "title": "CategoricalTraitPreference[UseCase]"
+      },
+      "CushionLevel": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "CushionLevel"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NumericTraitPreference": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "The user's desired value for the shoe trait."
+          },
+          "importance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Importance",
+            "description": "The importance of this trait (i.e. how heavily this trait should influence recommendations)."
+          },
+          "constraint": {
+            "type": "boolean",
+            "title": "Constraint",
+            "description": "Whether this preference is a hard constraint.",
+            "default": false
+          },
+          "less_than": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Less Than",
+            "description": "The maximum value the user would accept for this trait."
+          },
+          "greater_than": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greater Than",
+            "description": "The minimum value the user would accept for this trait."
+          },
+          "equal_to": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equal To",
+            "description": "The value the shoe trait must match for the user to accept the shoe."
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "importance"
+        ],
+        "title": "NumericTraitPreference",
+        "description": "Characteristics specific to shoe traits that are numeric."
+      },
+      "Plate": {
+        "type": "string",
+        "enum": [
+          "carbon",
+          "nylon",
+          "none"
+        ],
+        "title": "Plate"
+      },
+      "PreferenceRequest": {
+        "properties": {
+          "weight_g": {
+            "$ref": "#/components/schemas/NumericTraitPreference"
+          },
+          "forefoot_stack_mm": {
+            "$ref": "#/components/schemas/NumericTraitPreference"
+          },
+          "heel_stack_mm": {
+            "$ref": "#/components/schemas/NumericTraitPreference"
+          },
+          "plate": {
+            "$ref": "#/components/schemas/CategoricalTraitPreference_Plate_"
+          },
+          "cushion": {
+            "$ref": "#/components/schemas/CategoricalTraitPreference_CushionLevel_"
+          },
+          "responsiveness": {
+            "$ref": "#/components/schemas/CategoricalTraitPreference_Responsiveness_"
+          },
+          "use_case": {
+            "$ref": "#/components/schemas/CategoricalTraitPreference_UseCase_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weight_g",
+          "forefoot_stack_mm",
+          "heel_stack_mm",
+          "plate",
+          "cushion",
+          "responsiveness",
+          "use_case"
+        ],
+        "title": "PreferenceRequest"
+      },
+      "Recommendation": {
+        "properties": {
+          "shoe": {
+            "$ref": "#/components/schemas/ShoeResponse"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "pros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pros"
+          },
+          "cons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cons"
+          },
+          "breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/TraitEvaluation"
+            },
+            "type": "array",
+            "title": "Breakdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shoe",
+          "score",
+          "pros",
+          "cons",
+          "breakdown"
+        ],
+        "title": "Recommendation",
+        "description": "Model for a single shoe recommendation"
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recommendations"
+        ],
+        "title": "RecommendationResponse"
+      },
+      "Responsiveness": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "Responsiveness"
+      },
+      "ShoeResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "brand": {
+            "type": "string",
+            "title": "Brand"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          },
+          "heel_stack_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heel Stack Mm"
+          },
+          "forefoot_stack_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forefoot Stack Mm"
+          },
+          "drop_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Mm"
+          },
+          "use_case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UseCase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terrain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terrain"
+          },
+          "plate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Plate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cushion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CushionLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsiveness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Responsiveness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "brand",
+          "model",
+          "weight_g",
+          "heel_stack_mm",
+          "forefoot_stack_mm",
+          "drop_mm",
+          "use_case",
+          "terrain",
+          "plate",
+          "cushion",
+          "responsiveness"
+        ],
+        "title": "ShoeResponse"
+      },
+      "TraitEvaluation": {
+        "properties": {
+          "trait": {
+            "type": "string",
+            "title": "Trait"
+          },
+          "preferred_value": {
+            "title": "Preferred Value"
+          },
+          "actual_value": {
+            "title": "Actual Value"
+          },
+          "penalty": {
+            "type": "number",
+            "title": "Penalty"
+          },
+          "importance": {
+            "type": "number",
+            "title": "Importance"
+          },
+          "matched": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trait",
+          "preferred_value",
+          "actual_value",
+          "penalty",
+          "importance",
+          "matched"
+        ],
+        "title": "TraitEvaluation",
+        "description": "Evaluation of a single shoe trait against the user's preference"
+      },
+      "UseCase": {
+        "type": "string",
+        "enum": [
+          "daily",
+          "tempo",
+          "long",
+          "race"
+        ],
+        "title": "UseCase"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

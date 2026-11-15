@@ -1,52 +1,39 @@
 import "./PreferenceForm.css"
+import {getRecommendationsApiRecommendationsPost} from "@/client/sdk.gen"
 import React, { useState } from "react";
 import type { FormEvent } from "react";
-import { RECOMMENDATION_API } from "@/constants";
+import type { NumericTraitPreference, CategoricalTraitPreferencePlate, CategoricalTraitPreferenceCushionLevel, CategoricalTraitPreferenceResponsiveness, CategoricalTraitPreferenceUseCase, Recommendation, PreferenceRequest } from "@/client/types.gen"
 import { CushionLevel, Plate, Responsiveness, UseCase } from "@/types";
-import type { CushionLevelType, PlateType, ResponsivenessType, ShoeRecommendation, UseCaseType } from "@/types";
+import { formatRideSpec } from "@/utils/format";
 
 type PreferenceFormProps = {
-    onDataLoaded: (recommendations: ShoeRecommendation[]) => void;
+    onDataLoaded: (recommendations: Recommendation[]) => void;
 };
 
-type NumericTrait = {
-    value: number | null;
-    min: number | null;
-    max: number | null;
-    importance: number;
-    constraint: boolean;
-};
-
-type CategoricalTrait<T extends string> = {
-    value: T;
-    importance: number;
-    constraint: boolean;
-};
 
 const DEFAULT_IMPORTANCE = 0.5;
 
-type NumericTraitName = "Weight" | "Forefoot Stack" | "Heel Stack";
 
 function validateNumericTrait(
-    label: NumericTraitName,
-    trait: NumericTrait,
+    label: string,
+    trait: NumericTraitPreference,
 ): string | null {
-    const { value, min, max } = trait;
+    const { value, greater_than, less_than } = trait;
 
     if (value === null) {
         return `${label}: desired value is required.`;
     }
 
-    if (min !== null && max !== null && min > max) {
+    if (greater_than != null && less_than != null && greater_than > less_than) {
         return `${label}: minimum cannot be greater than maximum.`;
     }
 
-    if (min !== null && value < min) {
-        return `${label}: desired value must be at least ${min}.`;
+    if (greater_than != null && value < greater_than) {
+        return `${label}: desired value must be at least ${greater_than}.`;
     }
 
-    if (max !== null && value > max) {
-        return `${label}: desired value must be at most ${max}.`;
+    if (less_than != null && value > less_than) {
+        return `${label}: desired value must be at most ${less_than}.`;
     }
 
     return null;
@@ -55,51 +42,52 @@ function validateNumericTrait(
 export default function PreferenceForm({
     onDataLoaded,
 }: PreferenceFormProps) {
-    const [weight, setWeight] = useState<NumericTrait>({
-        value: null,
-        min: null,
-        max: null,
+    // Weight & stack default values are approximate averages taken from here -> https://runningshoedb.com/en/
+    const [weight, setWeight] = useState<NumericTraitPreference>({
+        value: 260, 
+        greater_than: null,
+        less_than: null,
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
     });
 
-    const [forefootStack, setForefootStack] = useState<NumericTrait>({
-        value: null,
-        min: null,
-        max: null,
+    const [forefootStack, setForefootStack] = useState<NumericTraitPreference>({
+        value: 30,
+        greater_than: null,
+        less_than: null,
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
     });
 
-    const [heelStack, setHeelStack] = useState<NumericTrait>({
-        value: null,
-        min: null,
-        max: null,
+    const [heelStack, setHeelStack] = useState<NumericTraitPreference>({
+        value: 35,
+        greater_than: null,
+        less_than: null,
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
     });
 
-    const [plate, setPlate] = useState<CategoricalTrait<PlateType>>({
+    const [plate, setPlate] = useState<CategoricalTraitPreferencePlate>({
         value: Plate.NONE,
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
     });
 
     const [cushion, setCushion] =
-        useState<CategoricalTrait<CushionLevelType>>({
+        useState<CategoricalTraitPreferenceCushionLevel>({
             value: CushionLevel.MEDIUM,
             importance: DEFAULT_IMPORTANCE,
             constraint: false,
         });
 
     const [responsiveness, setResponsiveness] =
-        useState<CategoricalTrait<ResponsivenessType>>({
+        useState<CategoricalTraitPreferenceResponsiveness>({
             value: Responsiveness.MEDIUM,
             importance: DEFAULT_IMPORTANCE,
             constraint: false,
         });
 
-    const [useCase, setUseCase] = useState<CategoricalTrait<UseCaseType>>({
+    const [useCase, setUseCase] = useState<CategoricalTraitPreferenceUseCase>({
         value: UseCase.DAILY,
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
@@ -125,31 +113,10 @@ export default function PreferenceForm({
         setError(null);
         setIsSubmitting(true);
 
-        const payload = {
-            weight_g: {
-                value: weight.value,
-                importance: weight.importance,
-                constraint: weight.constraint,
-                less_than: weight.max,
-                greater_than: weight.min,
-                equal_to: weight.value,
-            },
-            forefoot_stack_mm: {
-                value: forefootStack.value,
-                importance: forefootStack.importance,
-                constraint: forefootStack.constraint,
-                less_than: forefootStack.max,
-                greater_than: forefootStack.min,
-                equal_to: forefootStack.value,
-            },
-            heel_stack_mm: {
-                value: heelStack.value,
-                importance: heelStack.importance,
-                constraint: heelStack.constraint,
-                less_than: heelStack.max,
-                greater_than: heelStack.min,
-                equal_to: heelStack.value,
-            },
+        const payload: PreferenceRequest = {
+            weight_g: weight,
+            forefoot_stack_mm: forefootStack,
+            heel_stack_mm: heelStack,
             plate: plate,
             cushion: cushion,
             responsiveness: responsiveness,
@@ -157,17 +124,16 @@ export default function PreferenceForm({
         };
 
         try {
-            const response = await fetch(RECOMMENDATION_API, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
+            const {data, error} = await getRecommendationsApiRecommendationsPost({
+                body: payload
+            })
 
-            if (!response.ok) {
-                throw new Error(`Request failed (${response.status})`);
+            if (error) {
+                throw new Error(`Request failed (${error})`);
             }
 
-            const data = await response.json();
+            console.log(data)
+
             onDataLoaded(data.recommendations);
         } catch (err) {
             setError(
@@ -298,12 +264,12 @@ function NumericTraitFields({
     unit: string;
     min: number;
     max: number;
-    trait: NumericTrait;
-    onChange: React.Dispatch<React.SetStateAction<NumericTrait>>;
+    trait: NumericTraitPreference;
+    onChange: React.Dispatch<React.SetStateAction<NumericTraitPreference>>;
 }) {
-    function update<K extends keyof NumericTrait>(
+    function update<K extends keyof NumericTraitPreference>(
         key: K,
-        value: NumericTrait[K],
+        value: NumericTraitPreference[K],
     ) {
         onChange((current) => ({ ...current, [key]: value }));
     }
@@ -312,30 +278,29 @@ function NumericTraitFields({
         <div className="space-y-3 rounded-lg bg-gray-50 p-3">
             <h4 className="font-medium">{label}</h4>
 
-            <NullableSlider
+            <Slider
                 label="Desired"
                 unit={unit}
                 min={min}
                 max={max}
                 value={trait.value}
                 onChange={(value) => update("value", value)}
-                required={true}
             />
             <NullableSlider
                 label="Minimum"
                 unit={unit}
                 min={min}
                 max={max}
-                value={trait.min}
-                onChange={(value) => update("min", value)}
+                value={trait.greater_than}
+                onChange={(value) => update("greater_than", value)}
             />
             <NullableSlider
                 label="Maximum"
                 unit={unit}
                 min={min}
                 max={max}
-                value={trait.max}
-                onChange={(value) => update("max", value)}
+                value={trait.less_than}
+                onChange={(value) => update("less_than", value)}
             />
 
             <TraitOptions
@@ -347,6 +312,45 @@ function NumericTraitFields({
         </div>
     );
 }
+
+function Slider({
+    label,
+    unit,
+    min,
+    max,
+    value,
+    onChange
+}: {
+    label: string;
+    unit: string;
+    min: number;
+    max: number;
+    value: number;
+    onChange: (value: number) => void
+}) {
+    return (
+        <div className="space-y-1">
+            <div className="flex items-center justify-between gap-3">
+                <label className="text-sm text-gray-700">
+                    {label}:{" "}
+                    {`${value} ${unit}`}
+                </label>
+            </div>
+
+            <input
+                type="range"
+                min={min}
+                max={max}
+                step={1}
+                value={value}
+                onChange={(event) => onChange(Number(event.target.value))}
+                className="w-full disabled:opacity-30"
+                required={true}
+            />
+        </div>
+    );
+}
+
 
 function NullableSlider({
     label,
@@ -361,7 +365,7 @@ function NullableSlider({
     unit: string;
     min: number;
     max: number;
-    value: number | null;
+    value: number | null | undefined;
     onChange: (value: number | null) => void;
     required?: boolean
 }) {
@@ -402,16 +406,23 @@ function NullableSlider({
     );
 }
 
-function CategoricalTraitFields<T extends string>({
+
+type CategoricalTraitPreference =
+    | CategoricalTraitPreferencePlate
+    | CategoricalTraitPreferenceCushionLevel
+    | CategoricalTraitPreferenceResponsiveness
+    | CategoricalTraitPreferenceUseCase;
+
+function CategoricalTraitFields<T extends CategoricalTraitPreference>({
     label,
     trait,
     options,
     onChange,
 }: {
     label: string;
-    trait: CategoricalTrait<T>;
-    options: readonly T[];
-    onChange: React.Dispatch<React.SetStateAction<CategoricalTrait<T>>>;
+    trait: T;
+    options: readonly T["value"][];
+    onChange: React.Dispatch<React.SetStateAction<T>>;
 }) {
     return (
         <div className="space-y-3 rounded-lg bg-gray-50 p-3">
@@ -422,14 +433,14 @@ function CategoricalTraitFields<T extends string>({
                     onChange={(event) =>
                         onChange((current) => ({
                             ...current,
-                            value: event.target.value as T,
+                            value: event.target.value as T["value"],
                         }))
                     }
                     className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
                 >
                     {options.map((option) => (
                         <option key={option} value={option}>
-                            {option}
+                            {formatRideSpec(option)}
                         </option>
                     ))}
                 </select>
@@ -455,7 +466,7 @@ function TraitOptions({
     onConstraintChange,
     onImportanceChange,
 }: {
-    constraint: boolean;
+    constraint: boolean | undefined;
     importance: number;
     onConstraintChange: (value: boolean) => void;
     onImportanceChange: (value: number) => void;
@@ -466,7 +477,7 @@ function TraitOptions({
                 <span>Dealbreaker</span>
                 <input
                     type="checkbox"
-                    checked={constraint}
+                    checked={constraint ?? false}
                     onChange={(event) => onConstraintChange(event.target.checked)}
                 />
             </label>

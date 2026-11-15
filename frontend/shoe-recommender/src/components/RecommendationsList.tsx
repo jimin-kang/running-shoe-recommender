@@ -1,10 +1,5 @@
-
+import type { Recommendation } from "@/client/types.gen";
 import RecommendationCard from "@/components/RecommendationCard";
-import type { ShoeRecommendation } from "@/types"
-
-type RecommendationsListProps = {
-  recommendations: ShoeRecommendation[];
-};
 
 /**
  * Component that displays all the shoe recommendations
@@ -12,8 +7,10 @@ type RecommendationsListProps = {
  * @returns 
  */
 export default function RecommendationsList({
-  recommendations,
-}: RecommendationsListProps) {
+  recommendations
+}: {
+  recommendations: Recommendation[]
+}) {
   if (recommendations.length === 0) {
     return (
       <p className="py-12 text-center text-gray-500">

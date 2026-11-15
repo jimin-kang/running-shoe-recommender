@@ -19,7 +19,7 @@ class ShoeResponse(BaseModel):
 
     use_case: UseCase | None
     terrain: str | None
-    plate: Plate | None = None
+    plate: Plate | None
     cushion: CushionLevel | None
     responsiveness: Responsiveness | None
     

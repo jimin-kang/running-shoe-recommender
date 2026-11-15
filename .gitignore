@@ -34,8 +34,11 @@ dist-ssr
 *.sln
 *.sw?
 
-# Env
+# Env (include example templates)
 .env
+.env.*
+!.env.example
+
 
 # Misc
 notes.md

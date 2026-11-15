@@ -1,31 +1,7 @@
 import { useState } from "react";
-import type { RecommendationCardProps } from "@/types";
+import type { Recommendation } from "@/client/types.gen";
+import { formatRideSpec, formatSpec } from "@/utils/format";
 
-/**
- * Helper to display the value with the specified unit.
- * @param value 
- * @param unit 
- * @returns 
- */
-function formatSpec(
-  value: number | undefined,
-  unit: string,
-): string {
-  return value == undefined ? "N/A" : `${value} ${unit}`;
-}
-
-/**
- * Helper to display the ride specification. 
- * Capitalizes the first letter of the value.
- * @param value 
- * @param unit 
- * @returns 
- */
-function formatRideSpec(
-  value: string | undefined
-): string {
-  return value == undefined ? "N/A" : value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 /**
  * Result card to display a single shoe recommendation.
@@ -33,8 +9,11 @@ function formatRideSpec(
  * @returns 
  */
 export default function RecommendationCard({
-  recommendation,
-}: RecommendationCardProps) {
+  recommendation
+}: {
+  recommendation: Recommendation
+}
+) {
   const { shoe, score, pros, cons } = recommendation;
 
   // state variable to toggle expanding shoe reasons/tradeoffs
@@ -127,7 +106,7 @@ export default function RecommendationCard({
 
 
       {/* Shoe Pros & Cons: Collapsible upon click */}
-      
+
       {/* button to toggle reasons/tradeoffs */}
       <button onClick={() => setIsReasonsShown(!isReasonsShown)}>
         {isReasonsShown ? 'Hide Details' : 'Show Details'}
