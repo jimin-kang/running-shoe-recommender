@@ -1,0 +1,20 @@
+{
+  "name": "shoe-recommender",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "setup": "npm run setup:frontend && npm run setup:backend",
+    "setup:frontend": "npm run setup -w frontend",
+    "setup:backend": "npm run setup -w backend",
+    "sync": "npm run generate-spec -w backend && npm run generate-schema -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

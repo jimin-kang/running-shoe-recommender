@@ -3,8 +3,8 @@ import {getRecommendationsApiRecommendationsPost} from "@/client/sdk.gen"
 import React, { useState } from "react";
 import type { FormEvent } from "react";
 import type { NumericTraitPreference, CategoricalTraitPreferencePlate, CategoricalTraitPreferenceCushionLevel, CategoricalTraitPreferenceResponsiveness, CategoricalTraitPreferenceUseCase, Recommendation, PreferenceRequest } from "@/client/types.gen"
-import { CushionLevel, Plate, Responsiveness, UseCase } from "@/types";
 import { formatRideSpec } from "@/utils/format";
+import { cushionLevels, plates, responsivenessLevels, useCases } from "@/types";
 
 type PreferenceFormProps = {
     onDataLoaded: (recommendations: Recommendation[]) => void;
@@ -67,28 +67,29 @@ export default function PreferenceForm({
         constraint: false,
     });
 
+
     const [plate, setPlate] = useState<CategoricalTraitPreferencePlate>({
-        value: Plate.NONE,
+        value: 'none',
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
     });
 
     const [cushion, setCushion] =
         useState<CategoricalTraitPreferenceCushionLevel>({
-            value: CushionLevel.MEDIUM,
+            value: 'medium',
             importance: DEFAULT_IMPORTANCE,
             constraint: false,
         });
 
     const [responsiveness, setResponsiveness] =
         useState<CategoricalTraitPreferenceResponsiveness>({
-            value: Responsiveness.MEDIUM,
+            value: 'medium',
             importance: DEFAULT_IMPORTANCE,
             constraint: false,
         });
 
     const [useCase, setUseCase] = useState<CategoricalTraitPreferenceUseCase>({
-        value: UseCase.DAILY,
+        value: 'daily',
         importance: DEFAULT_IMPORTANCE,
         constraint: false,
     });
@@ -185,19 +186,19 @@ export default function PreferenceForm({
                 <CategoricalTraitFields
                     label="Cushioning"
                     trait={cushion}
-                    options={Object.values(CushionLevel)}
+                    options={cushionLevels}
                     onChange={setCushion}
                 />
                 <CategoricalTraitFields
                     label="Plate"
                     trait={plate}
-                    options={Object.values(Plate)}
+                    options={plates}
                     onChange={setPlate}
                 />
                 <CategoricalTraitFields
                     label="Responsiveness"
                     trait={responsiveness}
-                    options={Object.values(Responsiveness)}
+                    options={responsivenessLevels}
                     onChange={setResponsiveness}
                 />
             </TraitCard>
@@ -209,7 +210,7 @@ export default function PreferenceForm({
                 <CategoricalTraitFields
                     label="Use Case"
                     trait={useCase}
-                    options={Object.values(UseCase)}
+                    options={useCases}
                     onChange={setUseCase}
                 />
             </TraitCard>
