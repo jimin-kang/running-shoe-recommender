@@ -1,22 +1,27 @@
-from dataclasses import asdict
 import json
-from typing import List, Optional
-from fastapi import Request
-from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
 
-from shoe_recommender.services.constants import TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH, TRAIT_MATCH_STRENGTH_THRESHOLD_LOW
-from shoe_recommender.services.explainer import Explainer
+from fastapi import Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from shoe_recommender.database.models.shoe import Shoe
-from shoe_recommender.schemas.preference import CategoricalTraitPreference, NumericTraitPreference, PreferenceRequest
+from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
+from shoe_recommender.schemas.preference import (
+    CategoricalTraitPreference,
+    NumericTraitPreference,
+    PreferenceRequest,
+)
 from shoe_recommender.schemas.recommendation import (
     Recommendation,
     RecommendationResponse,
     TraitEvaluation,
 )
 from shoe_recommender.schemas.shoe import ShoeResponse
+from shoe_recommender.services.constants import (
+    TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH,
+    TRAIT_MATCH_STRENGTH_THRESHOLD_LOW,
+)
+from shoe_recommender.services.explainer import Explainer
 
 # Map preference field name to corresponding Shoe column
 PREFERENCE_TO_SHOE_TRAIT = {
@@ -48,7 +53,7 @@ class RecommendationService:
         self,
         preferences: PreferenceRequest,
         db: Session,
-        limit: Optional[int] = None,
+        limit: int | None = None,
     ) -> RecommendationResponse:
         
         print(f"PREFERENCE REQUEST:\n{json.dumps(preferences.model_dump(mode='json'), indent=2)}")
@@ -164,9 +169,9 @@ class RecommendationService:
         NOTE: this assumes one point difference for both numeric & categorical features are equivalent, not necessarily true
         Additionally, categorical features may be nominal & ordinal
         """
-        shoe_evaluations: List[TraitEvaluation] = []
-        shoe_pros: List[str] = []
-        shoe_cons: List[str] = []
+        shoe_evaluations: list[TraitEvaluation] = []
+        shoe_pros: list[str] = []
+        shoe_cons: list[str] = []
         
         print(f"SCORING SHOE {shoe.model}...")
         shoe_dict = {c.name: getattr(shoe, c.name) for c in shoe.__table__.columns}

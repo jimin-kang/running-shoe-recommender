@@ -1,7 +1,17 @@
 from pydantic import BaseModel
-from shoe_recommender.database.models.shoe import CushionLevel, Plate, Responsiveness, UseCase
+
+from shoe_recommender.database.models.shoe import (
+    CushionLevel,
+    Plate,
+    Responsiveness,
+    UseCase,
+)
 from shoe_recommender.schemas.recommendation import TraitEvaluation
-from shoe_recommender.services.constants import TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH, TRAIT_MATCH_STRENGTH_THRESHOLD_LOW
+from shoe_recommender.services.constants import (
+    TRAIT_MATCH_STRENGTH_THRESHOLD_HIGH,
+    TRAIT_MATCH_STRENGTH_THRESHOLD_LOW,
+)
+
 
 class Explainer(BaseModel):
     """

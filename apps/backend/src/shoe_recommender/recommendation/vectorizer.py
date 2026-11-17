@@ -6,10 +6,11 @@ Shoe
 [0.31, 0.68, 0.56, ...]
 """
 
-from typing import List
 
 import numpy as np
+
 from shoe_recommender.database.models.shoe import Shoe
+
 
 class ShoeVectorizer:
     """
@@ -19,7 +20,7 @@ class ShoeVectorizer:
     def transform(
         self,
         shoe: Shoe
-    ) -> List[float]:
+    ) -> list[float]:
         return [
             shoe.weight_g,
             shoe.heel_stack_mm,
@@ -27,7 +28,7 @@ class ShoeVectorizer:
         ]
 
 
-def weighted_cosine_similarity(user_vector: List[float], shoe_vector: List[float], weights: List[float]) -> float:
+def weighted_cosine_similarity(user_vector: list[float], shoe_vector: list[float], weights: list[float]) -> float:
     """
     Compute the weighted cosine similarity between a user's preference vector and a shoe vector.
     """

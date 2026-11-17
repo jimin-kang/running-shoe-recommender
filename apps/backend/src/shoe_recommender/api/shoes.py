@@ -1,4 +1,3 @@
-from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -8,14 +7,13 @@ from shoe_recommender.database.connection import get_db
 from shoe_recommender.database.models.shoe import Shoe
 from shoe_recommender.schemas.shoe import ShoeResponse
 
-
 router = APIRouter(prefix="/api/shoes", tags=["shoes"])
 
 
 @router.get("", response_model=list[ShoeResponse])
 def get_shoes(
     db: Session = Depends(get_db),
-) -> List[ShoeResponse]:
+) -> list[ShoeResponse]:
     """
     Get all shoes.
     

@@ -1,9 +1,10 @@
-from sqlalchemy import JSON, Computed, Float, ForeignKey, Integer, String
-from sqlalchemy import Enum as SAEnum
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 from enum import Enum
 
+from sqlalchemy import Computed, Float, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from shoe_recommender.database.models.base import Base
+
 
 class CushionLevel(Enum):
     LOW = "low"
@@ -60,6 +61,6 @@ class Shoe(Base):
     use_case: Mapped[UseCase | None] = mapped_column() # TODO: potentially store multiple use cases per shoe (ex: tempo & racing)
     terrain: Mapped[str | None] = mapped_column(String(50))    
 
-    brand: Mapped["Brand"] = relationship(
+    brand: Mapped[Brand] = relationship(
         back_populates="shoes"
     )

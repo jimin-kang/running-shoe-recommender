@@ -2,10 +2,16 @@
 Models for user shoe preferences.
 """
 
-from typing import Optional, TypeVar, Generic
+from typing import Generic, TypeVar
 
 from pydantic import BaseModel, Field
-from shoe_recommender.database.models.shoe import CushionLevel, Plate, Responsiveness, UseCase
+
+from shoe_recommender.database.models.shoe import (
+    CushionLevel,
+    Plate,
+    Responsiveness,
+    UseCase,
+)
 
 T = TypeVar("T")
 
@@ -19,13 +25,12 @@ class TraitPreference(BaseModel, Generic[T]):
     
 class NumericTraitPreference(TraitPreference[float]):
     """Characteristics specific to shoe traits that are numeric."""
-    less_than: Optional[float] = Field(default=None, description="The maximum value the user would accept for this trait.")
-    greater_than: Optional[float] = Field(default=None, description="The minimum value the user would accept for this trait.")
-    equal_to: Optional[float] = Field(default=None, description="The value the shoe trait must match for the user to accept the shoe.")
+    less_than: float | None = Field(default=None, description="The maximum value the user would accept for this trait.")
+    greater_than: float | None = Field(default=None, description="The minimum value the user would accept for this trait.")
+    equal_to: float | None = Field(default=None, description="The value the shoe trait must match for the user to accept the shoe.")
 
 class CategoricalTraitPreference(TraitPreference, Generic[T]):
     """Characteristics specific to shoe traits that are categorical."""
-    pass
 
 class PreferenceRequest(BaseModel):
     weight_g: NumericTraitPreference 

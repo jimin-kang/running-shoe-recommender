@@ -1,13 +1,11 @@
-from typing import Optional
 
-from fastapi import APIRouter, Depends, Request
-from shoe_recommender.database.connection import get_db
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from shoe_recommender.database.connection import get_db
 from shoe_recommender.schemas.preference import PreferenceRequest
 from shoe_recommender.schemas.recommendation import RecommendationResponse
 from shoe_recommender.services.recommender import RecommendationService, get_recommender
-
 
 router = APIRouter(
     prefix="/api/recommendations",
@@ -19,7 +17,7 @@ def get_recommendations(
     preferences: PreferenceRequest,
     recommender: RecommendationService = Depends(get_recommender),
     db: Session = Depends(get_db),
-    limit: Optional[int] = None
+    limit: int | None = None
 ) -> RecommendationResponse:
     """
     Generate shoe recommendations based on the user's preferences.

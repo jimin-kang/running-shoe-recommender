@@ -2,11 +2,9 @@
 Populate the shoe database with real data.
 """
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from shoe_recommender.database.connection import SessionLocal
 from shoe_recommender.database.models import Brand, Shoe
-
 
 BRANDS = [
     "ASICS",

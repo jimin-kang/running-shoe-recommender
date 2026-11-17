@@ -5,6 +5,8 @@ build/
 dist/
 wheels/
 *.egg-info
+*.pytest*/
+*.ruff*/
 
 # Virtual environments
 .venv
@@ -33,12 +35,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+*.tsupgrader
 
 # Env (include example templates)
 .env
 .env.*
 !.env.example
 
+# Build
+*.turbo
 
 # Misc
 notes.md

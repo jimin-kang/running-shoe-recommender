@@ -1,9 +1,7 @@
-from fastapi import Depends
-from shoe_recommender.database.models.shoe import Shoe
 from sqlalchemy import func, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 
-from shoe_recommender.database.connection import get_db
+from shoe_recommender.database.models.shoe import Shoe
 from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
 
 

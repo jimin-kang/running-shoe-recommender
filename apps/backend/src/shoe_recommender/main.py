@@ -1,13 +1,15 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from shoe_recommender.database.connection import SessionLocal, create_database
-from shoe_recommender.api.shoes import router as shoes_router
 from shoe_recommender.api.recommendations import router as recommendations_router
+from shoe_recommender.api.shoes import router as shoes_router
+from shoe_recommender.database.connection import SessionLocal, create_database
 from shoe_recommender.database.load_stats import load_shoe_catalog_stats
 from shoe_recommender.database.seed import seed_database
 from shoe_recommender.services.recommender import RecommendationService
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,7 +39,7 @@ app = FastAPI(
 
 # Add CORS middleware: required to accept requests from our frontend
 origins = [
-    f"http://localhost:5173",  # Default Vite port
+    "http://localhost:5173",  # Default Vite port
 ]
 app.add_middleware(
     CORSMiddleware,

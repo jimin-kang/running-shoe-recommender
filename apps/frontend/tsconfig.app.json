@@ -9,7 +9,6 @@
     "skipLibCheck": true,
     
     /* Enable named imports from /src/ (i.e. @/components/RecommendationCard.tsx) */
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     },

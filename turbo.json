@@ -1,0 +1,33 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "cache": false
+    },
+    "lint": {},
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "backend#generate-spec": {
+      "outputs": ["openapi.json"]
+    },
+    "frontend#generate-schema": {
+      "dependsOn": ["backend#generate-spec"],
+      "outputs": ["src/client/**"]
+    },
+    "frontend#build": {
+      "dependsOn": ["generate-schema"],
+      "outputs": ["dist/**"]
+    },
+    "frontend#dev": {
+      "dependsOn": ["generate-schema"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

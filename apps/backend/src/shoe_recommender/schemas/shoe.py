@@ -4,8 +4,14 @@ Models for shoes.
 Defines information that each shoe should have and what must be exchanged in API requests.
 """
 from pydantic import BaseModel
-from shoe_recommender.database.models.shoe import Plate, CushionLevel, Responsiveness, UseCase
-    
+
+from shoe_recommender.database.models.shoe import (
+    CushionLevel,
+    Plate,
+    Responsiveness,
+    UseCase,
+)
+
 
 class ShoeResponse(BaseModel):
     id: int

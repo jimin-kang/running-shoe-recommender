@@ -1,14 +1,13 @@
-from typing import Generator
+from collections.abc import Generator
 
-from fastapi.testclient import TestClient
 import pytest
-from shoe_recommender.database.connection import get_db
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy.pool import StaticPool
-from shoe_recommender.main import app
+from sqlalchemy.orm import Session, sessionmaker
 
+from shoe_recommender.database.connection import get_db
 from shoe_recommender.database.models import Base
+from shoe_recommender.main import app
 
 
 @pytest.fixture(scope="session")
@@ -34,7 +33,7 @@ def test_engine():
 
 
 @pytest.fixture(scope="function")
-def mock_db_session(test_engine) -> Generator[Session, None, None]:
+def mock_db_session(test_engine) -> Generator[Session]:
     """
     Fixture to yield a session to a mock in-memory SQLite DB.
     
@@ -51,7 +50,7 @@ def mock_db_session(test_engine) -> Generator[Session, None, None]:
 
 
 @pytest.fixture(scope="function")
-def client(test_engine) -> Generator[TestClient, None, None]:
+def client(test_engine) -> Generator[TestClient]:
     """
     Fixture to override our production database injector with our test DB injector.
     

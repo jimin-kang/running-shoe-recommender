@@ -1,23 +1,24 @@
 import math
-from statistics import mean
 import statistics
-from typing import List
+from statistics import mean
 
-from fastapi import FastAPI, HTTPException, status
-from fastapi.testclient import TestClient
 import pytest
-from shoe_recommender.database.connection import get_db
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase
+
 from shoe_recommender.database.load_stats import load_shoe_catalog_stats
+from shoe_recommender.database.models import Base
 from shoe_recommender.database.models.brand import Brand
-from shoe_recommender.database.models.shoe import CushionLevel, Plate, Responsiveness, Shoe
+from shoe_recommender.database.models.shoe import (
+    CushionLevel,
+    Plate,
+    Responsiveness,
+    Shoe,
+)
 from shoe_recommender.database.models.shoe_stats import FeatureStats, ShoeFeatureStats
 from shoe_recommender.schemas.preference import PreferenceRequest
 from shoe_recommender.schemas.recommendation import TraitEvaluation
 from shoe_recommender.services.recommender import RecommendationService
-from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
-from shoe_recommender.main import app
-from shoe_recommender.database.models import Base
 
 """
 Our test suite should test the following:
@@ -46,7 +47,7 @@ def test_get_all_shoes(client, mock_db_session):
     reset_database(engine=mock_db_session.get_bind(), base=Base)
     shoes, _ = create_mock_shoe_db(mock_db_session)
     
-    response = client.get(f"/api/shoes/").json()
+    response = client.get("/api/shoes/").json()
     
     assert len(response) == len(shoes)
     assert set([shoe["id"] for shoe in response]) == set([shoe.id for shoe in shoes])
@@ -858,7 +859,7 @@ def reset_database(engine: Engine, base: type[DeclarativeBase]) -> None:
     base.metadata.drop_all(bind=engine)
     base.metadata.create_all(bind=engine)
     
-def create_mock_shoe_db(mock_db_session) -> tuple[List[Shoe], ShoeFeatureStats]:
+def create_mock_shoe_db(mock_db_session) -> tuple[list[Shoe], ShoeFeatureStats]:
     """
     Create mock shoe database.\n    
     Returns the shoes that were created & its corresponding shoe catalog statistics.

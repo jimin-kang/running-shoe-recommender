@@ -1,6 +1,7 @@
 from typing import Any
 
 from pydantic import BaseModel
+
 from shoe_recommender.schemas.shoe import ShoeResponse
 
 

@@ -1,10 +1,10 @@
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import Session, sessionmaker
 
-from shoe_recommender.database.models import Base
 from shoe_recommender.config import settings
+from shoe_recommender.database.models import Base
 
 # Establish DB connection
 settings.database_path.parent.mkdir(
@@ -30,7 +30,7 @@ def create_database() -> None:
     """
     Base.metadata.create_all(bind=engine)
     
-def get_db() -> Generator[Session, None, None]:
+def get_db() -> Generator[Session]:
     """
     Yields a database session
     """
