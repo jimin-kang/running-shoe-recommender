@@ -8,10 +8,13 @@
   "scripts": {
     "setup": "npm install && uv sync --project apps/backend",
     "dev": "turbo run dev",
+    "dev:infra-up": "docker compose up -d postgres pgadmin",
+    "dev:infra-down": "docker compose down postgres pgadmin",
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "generate:api": "turbo run generate-schema"
+    "generate:api": "turbo run generate-schema",
+    "generate:requirements": "turbo run generate-requirements"
   },
   "devDependencies": {
     "concurrently": "^9.0.0",

@@ -7,13 +7,18 @@ from shoe_recommender.config import settings
 from shoe_recommender.database.models import Base
 
 # Establish DB connection
-settings.database_path.parent.mkdir(
-    parents=True,
-    exist_ok=True,
-)
+# settings.database_path.parent.mkdir(
+#     parents=True,
+#     exist_ok=True,
+# )
 engine = create_engine(
-    f"sqlite:///{settings.database_path}",
-    connect_args={"check_same_thread": False}, # ensure database connection can be shared across threads
+    str(settings.DATABASE_URL),
+    pool_pre_ping=True,
+    connect_args={
+        # "check_same_thread": False, # SQLITE only: ensure database connection can be shared across threads
+        "connect_timeout": 5, # timeout period to wait for the DB API driver to establish a connection
+    }, 
+    pool_timeout=5, # timeout period to wait for an available connection in the pool
     # echo=True # print SQL statements that are executed
 )
 

@@ -16,6 +16,9 @@
     "backend#generate-spec": {
       "outputs": ["openapi.json"]
     },
+    "backend#generate-requirements": {
+      "outputs": ["requirements.txt"]
+    },
     "frontend#generate-schema": {
       "dependsOn": ["backend#generate-spec"],
       "outputs": ["src/client/**"]

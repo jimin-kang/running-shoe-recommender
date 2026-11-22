@@ -1,6 +1,7 @@
 import json
 
 from fastapi import Request
+from shoe_recommender.schemas.exception import RecommenderNotInitialized
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -38,24 +39,27 @@ class RecommendationService:
     """
     Service that generates shoe recommendations.
     """
+    def __init__(self):
+        # Shoe stats required to normalize features
+        # Conditionally loaded upon a successful DB connection
+        self._shoe_stats: ShoeFeatureStats | None = None
 
-    def __init__(self, shoe_stats: ShoeFeatureStats):
-        """
-        Our recomender needs shoe catalog statistics to compute shoe scores.
-
-        Args:
-            shoe_stats (ShoeFeatureStats): shoe catalog statistics
-        """
-        self.shoe_stats = shoe_stats # shoe stats required to normalize features
+    def initialize(self, shoe_stats: ShoeFeatureStats) -> None:
+        self._shoe_stats = shoe_stats
         self.explainer = Explainer()
 
+    
     def recommend(
         self,
         preferences: PreferenceRequest,
         db: Session,
         limit: int | None = None,
     ) -> RecommendationResponse:
-        
+        if self._shoe_stats is None:
+            raise RecommenderNotInitialized(
+                "Recommendation service has not been initialized."
+            )
+    
         print(f"PREFERENCE REQUEST:\n{json.dumps(preferences.model_dump(mode='json'), indent=2)}")
         
         # filter shoes by hard constraints
@@ -188,7 +192,7 @@ class RecommendationService:
                 
                 # Numeric features: compute weighted distance against the standardized shoe & preference values
                 if isinstance(preference, NumericTraitPreference):
-                    shoe_trait_stats: FeatureStats = getattr(self.shoe_stats, trait_name) 
+                    shoe_trait_stats: FeatureStats = getattr(self._shoe_stats, trait_name) 
                     z_score_pref = (preference.value - shoe_trait_stats.mean) / shoe_trait_stats.std 
                     z_score_shoe = (shoe_trait_value - shoe_trait_stats.mean) / shoe_trait_stats.std
                     z_dist = abs(z_score_pref - z_score_shoe)
