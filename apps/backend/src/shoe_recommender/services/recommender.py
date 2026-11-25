@@ -47,7 +47,6 @@ class RecommendationService:
     def initialize(self, shoe_stats: ShoeFeatureStats) -> None:
         self._shoe_stats = shoe_stats
         self.explainer = Explainer()
-
     
     def recommend(
         self,
