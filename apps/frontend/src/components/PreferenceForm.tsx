@@ -1,17 +1,15 @@
 import "./PreferenceForm.css"
-import {getRecommendationsApiRecommendationsPost} from "@/client/sdk.gen"
+import { getRecommendationsApiRecommendationsPost } from "@/client/sdk.gen"
 import React, { useState } from "react";
 import type { FormEvent } from "react";
 import type { NumericTraitPreference, CategoricalTraitPreferencePlate, CategoricalTraitPreferenceCushionLevel, CategoricalTraitPreferenceResponsiveness, CategoricalTraitPreferenceUseCase, Recommendation, PreferenceRequest } from "@/client/types.gen"
 import { formatRideSpec } from "@/utils/format";
 import { cushionLevels, plates, responsivenessLevels, useCases } from "@/types";
+import { DEFAULT_IMPORTANCE } from "@/constants"
 
 type PreferenceFormProps = {
     onDataLoaded: (recommendations: Recommendation[]) => void;
 };
-
-
-const DEFAULT_IMPORTANCE = 0.5;
 
 
 function validateNumericTrait(
@@ -44,7 +42,7 @@ export default function PreferenceForm({
 }: PreferenceFormProps) {
     // Weight & stack default values are approximate averages taken from here -> https://runningshoedb.com/en/
     const [weight, setWeight] = useState<NumericTraitPreference>({
-        value: 260, 
+        value: 260,
         greater_than: null,
         less_than: null,
         importance: DEFAULT_IMPORTANCE,
@@ -125,22 +123,25 @@ export default function PreferenceForm({
         };
 
         try {
-            const {data, error} = await getRecommendationsApiRecommendationsPost({
+            const { data, error } = await getRecommendationsApiRecommendationsPost({
                 body: payload
             })
 
             if (error) {
-                throw new Error(`Request failed (${error})`);
+                const errorMsg = error.detail !== undefined
+                    ? `Unable to fetch recommendations: ${error.detail}`
+                    : "Unable to fetch recommendations: check the server logs."
+
+                throw new Error(errorMsg);
             }
 
             console.log(data)
-
             onDataLoaded(data.recommendations);
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to load recommendations. Please try again.",
+                    : "Unable to fetch recommendations. Please try again.",
             );
         } finally {
             setIsSubmitting(false);
@@ -215,22 +216,74 @@ export default function PreferenceForm({
                 />
             </TraitCard>
 
-            {error && (
-                <p role="alert" className="text-sm text-red-600">
-                    {error}
-                </p>
-            )}
+            <div className="relative inline-block">
 
-            <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-                {isSubmitting ? "Loading..." : "Get Recommendations"}
-            </button>
+                <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    {isSubmitting ? "Loading..." : "Get Recommendations"}
+                </button>
+
+                {error && (
+                    <Alert
+                    message={error}
+                    onClose={() => setError(null)}
+                    />
+                )}
+            </div>
         </form>
     );
 }
+
+
+interface AlertProps {
+  message: string;
+  onClose?: () => void;
+}
+
+export const Alert: React.FC<AlertProps> = ({ message, onClose }) => {
+  const [isVisible, setIsVisible] = useState(true);
+
+  if (!isVisible) return null;
+
+  const handleClose = () => {
+    setIsVisible(false);
+    onClose?.();
+  };
+
+  return (
+    <div
+      role="alert"
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: '12px 16px',
+        backgroundColor: '#fee2e2',
+        color: '#991b1b',
+        borderRadius: '6px',
+      }}
+    >
+      <span>{message}</span>
+      <button
+        type="button"
+        onClick={handleClose}
+        aria-label="Close alert"
+        style={{
+          background: 'transparent',
+          border: 'none',
+          cursor: 'pointer',
+          fontWeight: 'bold',
+          marginLeft: '12px',
+        }}
+      >
+        ✕
+      </button>
+    </div>
+  );
+};
 
 
 function TraitCard({

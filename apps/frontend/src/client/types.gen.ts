@@ -393,3 +393,31 @@ export type GetRecommendationsApiRecommendationsPostResponses = {
 };
 
 export type GetRecommendationsApiRecommendationsPostResponse = GetRecommendationsApiRecommendationsPostResponses[keyof GetRecommendationsApiRecommendationsPostResponses];
+
+export type LivenessCheckApiHealthLiveGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/health/live';
+};
+
+export type LivenessCheckApiHealthLiveGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ReadinessCheckApiHealthReadyGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/health/ready';
+};
+
+export type ReadinessCheckApiHealthReadyGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};

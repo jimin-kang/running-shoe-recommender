@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetRecommendationsApiRecommendationsPostData, GetRecommendationsApiRecommendationsPostErrors, GetRecommendationsApiRecommendationsPostResponses, GetShoeApiShoesShoeIdGetData, GetShoeApiShoesShoeIdGetErrors, GetShoeApiShoesShoeIdGetResponses, GetShoesApiShoesGetData, GetShoesApiShoesGetResponses } from './types.gen';
+import type { GetRecommendationsApiRecommendationsPostData, GetRecommendationsApiRecommendationsPostErrors, GetRecommendationsApiRecommendationsPostResponses, GetShoeApiShoesShoeIdGetData, GetShoeApiShoesShoeIdGetErrors, GetShoeApiShoesShoeIdGetResponses, GetShoesApiShoesGetData, GetShoesApiShoesGetResponses, LivenessCheckApiHealthLiveGetData, LivenessCheckApiHealthLiveGetResponses, ReadinessCheckApiHealthReadyGetData, ReadinessCheckApiHealthReadyGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -70,3 +70,25 @@ export const getRecommendationsApiRecommendationsPost = <ThrowOnError extends bo
         ...options.headers
     }
 });
+
+/**
+ * Liveness Check
+ *
+ * Check if the app is alive.
+ *
+ * Returns:
+ * _type_: _description_
+ */
+export const livenessCheckApiHealthLiveGet = <ThrowOnError extends boolean = false>(options?: Options<LivenessCheckApiHealthLiveGetData, ThrowOnError>): RequestResult<LivenessCheckApiHealthLiveGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<LivenessCheckApiHealthLiveGetResponses, unknown, ThrowOnError>({ url: '/api/health/live', ...options });
+
+/**
+ * Readiness Check
+ *
+ * Check if the app can connect to the DB.
+ *
+ * If the DB is down, all requests should return a 503 indicating failure to connect to the DB.
+ *
+ * Returns:
+ * _type_: _description_
+ */
+export const readinessCheckApiHealthReadyGet = <ThrowOnError extends boolean = false>(options?: Options<ReadinessCheckApiHealthReadyGetData, ThrowOnError>): RequestResult<ReadinessCheckApiHealthReadyGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ReadinessCheckApiHealthReadyGetResponses, unknown, ThrowOnError>({ url: '/api/health/ready', ...options });

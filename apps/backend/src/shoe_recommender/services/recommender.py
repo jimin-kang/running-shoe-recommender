@@ -56,7 +56,7 @@ class RecommendationService:
     ) -> RecommendationResponse:
         if self._shoe_stats is None:
             raise RecommenderNotInitialized(
-                "Recommendation service has not been initialized."
+                "Recommendation service failed to start."
             )
     
         print(f"PREFERENCE REQUEST:\n{json.dumps(preferences.model_dump(mode='json'), indent=2)}")
