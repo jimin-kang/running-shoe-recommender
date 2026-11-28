@@ -23,9 +23,9 @@ FROM nginx:alpine
 # Copy built static files into Nginx
 COPY --from=build /app/apps/frontend/dist /usr/share/nginx/html
 
-# Copy Nginx configuration
-COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# Copy Nginx configuration template
+COPY apps/frontend/nginx.conf.template /etc/nginx/templates/default.conf.template
 
-EXPOSE 5173
+EXPOSE $FRONTEND_PORT
 
 CMD ["nginx", "-g", "daemon off;"]
