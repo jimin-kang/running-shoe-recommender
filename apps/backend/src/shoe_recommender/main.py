@@ -82,14 +82,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Add CORS middleware: required to accept requests from our frontend
+# Add CORS middleware: make API public, allow requests from browsers hosted from any server
 origins = [
-    "http://localhost:5173",  # Default Vite port
+    "*"
 ]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],  # Allows all HTTP methods (GET, POST, PUT, DELETE, etc.)
     allow_headers=["*"],  # Allows all HTTP headers
 )
